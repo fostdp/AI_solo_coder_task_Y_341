@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代飏扇清选模拟 - 工程化版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.2), rgba(230, 126, 34, 0.1));
+            border-radius: 12px;
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        h1 {
+            color: #f39c12;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #bdc3c7;
+            font-size: 0.95em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr 320px;
+            gap: 15px;
+        }
+
+        @media (max-width: 1400px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+        }
+
+        .panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .panel::-webkit-scrollbar-thumb {
+            background: #bdc3c7;
+            border-radius: 3px;
+        }
+
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-size: 1.15em;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel h3 {
+            color: #34495e;
+            margin: 12px 0 8px;
+            font-size: 1em;
+        }
+
+        .tool-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .tool-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-2px);
+            border-color: #f39c12;
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.2);
+        }
+
+        .tool-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        }
+
+        .tool-card .icon {
+            font-size: 1.8em;
+            margin-bottom: 3px;
+        }
+
+        .tool-card .name {
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .tool-card .period {
+            font-size: 0.7em;
+            color: #7f8c8d;
+        }
+
+        .tool-info {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+        }
+
+        .tool-info .title {
+            font-weight: bold;
+            color: #d68910;
+            margin-bottom: 4px;
+        }
+
+        .tool-info .quote {
+            font-style: italic;
+            color: #7d6608;
+            border-left: 2px solid #d68910;
+            padding-left: 8px;
+            margin-top: 4px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #34495e;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(243, 156, 18, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .value-display {
+            display: inline-block;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.85em;
+            margin-left: 8px;
+            font-weight: bold;
+        }
+
+        .prediction-box {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 1px solid #81c784;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 0.85em;
+        }
+
+        .prediction-box .label {
+            color: #2e7d32;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .prediction-box .values {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .prediction-box .value {
+            text-align: center;
+        }
+
+        .prediction-box .value .num {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .prediction-box .value.loss .num {
+            color: #e74c3c;
+        }
+
+        .prediction-box .value .desc {
+            font-size: 0.75em;
+            color: #666;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .canvas-container {
+            background: linear-gradient(180deg, #87CEEB 0%, #b4e1fa 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        #simulationCanvas {
+            display: block;
+            width: 100%;
+            height: 600px;
+        }
+
+        .curve-canvas-container {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        #curveCanvas {
+            width: 100%;
+            height: 180px;
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .stat-item .label {
+            font-size: 0.75em;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+
+        .stat-item .value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-item.highlight .value {
+            color: #27ae60;
+        }
+
+        .stat-item.warning .value {
+            color: #e74c3c;
+        }
+
+        .stat-item.info .value {
+            color: #3498db;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8em;
+            color: #495057;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .grain-dot {
+            background: #d4a574;
+        }
+
+        .chaff-dot {
+            background: #95a5a6;
+        }
+
+        .efficiency-line {
+            width: 20px;
+            height: 3px;
+            background: #27ae60;
+        }
+
+        .loss-line {
+            width: 20px;
+            height: 3px;
+            background: #e74c3c;
+        }
+
+        .theoretical-line {
+            width: 20px;
+            height: 2px;
+            background: #3498db;
+            border-top: 1px dashed #3498db;
+            border-bottom: 1px dashed #3498db;
+        }
+
+        .analysis-section {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .analysis-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 0.85em;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .analysis-item:last-child {
+            border-bottom: none;
+        }
+
+        .analysis-item .label {
+            color: #6c757d;
+        }
+
+        .analysis-item .value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .history-list {
+            max-height: 180px;
+            overflow-y: auto;
+            font-size: 0.8em;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-item {
+            padding: 6px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-radius: 4px;
+            margin-bottom: 2px;
+        }
+
+        .history-item:hover {
+            background: #fff3cd;
+        }
+
+        .history-item .main {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .history-item .sub {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 2px;
+        }
+
+        .optimal-badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.7em;
+            margin-left: 5px;
+        }
+
+        .chart-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .chart-title .title {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+
+        .chart-title .hint {
+            font-size: 0.75em;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 古代飏扇清选模拟系统</h1>
+            <div class="subtitle">基于古代农业物理框架 | 气动模型 · 颗粒沉降 · 抛洒力学 · 效率分析</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="panel">
+                <h2>🏺 农具选择</h2>
+                <div class="tool-selector" id="toolSelector"></div>
+                
+                <div class="tool-info" id="toolInfo">
+                    <div class="title">选择一款古代农具开始模拟</div>
+                    <div>不同农具具有不同的气动特性和效率参数</div>
+                </div>
+
+                <h2>⚙️ 清选参数</h2>
+                <div class="control-group">
+                    <label>扇动力度: <span class="value-display" id="fanPowerValue">50</span>%</label>
+                    <input type="range" id="fanPower" min="0" max="100" value="50">
+                    <div class="prediction-box" id="predictionDisplay">
+                        <div class="label">📊 实时预测</div>
+                        <div class="values">
+                            <div class="value">
+                                <div class="num" id="predEff">--</div>
+                                <div class="desc">预计效率</div>
+                            </div>
+                            <div class="value loss">
+                                <div class="num" id="predLoss">--</div>
+                                <div class="desc">预计损失</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>抛洒高度: <span class="value-display" id="throwHeightValue">50</span>%</label>
+                    <input type="range" id="throwHeight" min="0" max="100" value="50">
+                </div>
+
+                <button class="btn btn-primary" id="startBtn">▶️ 开始抛洒</button>
+                <button class="btn btn-warning" id="saveBtn">💾 保存快照</button>
+                <button class="btn btn-secondary" id="analysisBtn">📈 获取分析</button>
+                <button class="btn btn-danger" id="clearBtn">🔄 重置</button>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot grain-dot"></div>
+                        <span>谷物</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot chaff-dot"></div>
+                        <span>糠皮</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="simulationCanvas"></canvas>
+            </div>
+
+            <div class="panel">
+                <h2>📊 清选结果</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="label">总谷物数</div>
+                        <div class="value" id="totalGrains">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">干净谷物</div>
+                        <div class="value" id="cleanGrains">0</div>
+                    </div>
+                    <div class="stat-item highlight">
+                        <div class="label">清选效率</div>
+                        <div class="value" id="efficiency">0%</div>
+                    </div>
+                    <div class="stat-item warning">
+                        <div class="label">损失率</div>
+                        <div class="value" id="lossRate">0%</div>
+                    </div>
+                    <div class="stat-item info">
+                        <div class="label">去除糠皮</div>
+                        <div class="value" id="chaffRemoved">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">损失谷物</div>
+                        <div class="value" id="lostGrains">0</div>
+                    </div>
+                </div>
+
+                <h2>📈 清选率曲线</h2>
+                <div class="chart-title">
+                    <span class="title">扇动力度 vs 效率/损失</span>
+                    <span class="hint">基于历史数据</span>
+                </div>
+                <div class="curve-canvas-container">
+                    <canvas id="curveCanvas"></canvas>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="efficiency-line"></div>
+                        <span>效率 (实际)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="loss-line"></div>
+                        <span>损失率 (实际)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="theoretical-line"></div>
+                        <span>理论曲线</span>
+                    </div>
+                </div>
+
+                <h2>🎯 最优设置</h2>
+                <div class="analysis-section" id="optimalSettings">
+                    <div class="analysis-item">
+                        <span class="label">数据量</span>
+                        <span class="value" id="dataCount">0 次模拟</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">推荐力度</span>
+                        <span class="value" id="recPower">-- <span class="optimal-badge" id="optimalBadge" style="display:none;">最优</span></span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">推荐高度</span>
+                        <span class="value" id="recHeight">--</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">预期效率</span>
+                        <span class="value" id="expEfficiency">--</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">置信度</span>
+                        <span class="value" id="confidence">--</span>
+                    </div>
+                </div>
+
+                <h2>📜 历史记录</h2>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="ancient-agriculture-framework.js"></script>
+    <script src="curve-chart.js"></script>
+    <script src="simulation.js"></script>
+</body>
+</html>
